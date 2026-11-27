@@ -1,0 +1,26 @@
+{
+  "name": "Bittergiggle Android Builder",
+  "image": "ghcr.io/cirruslabs/android-sdk:36",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17",
+      "jdkDistro": "tem",
+      "installGradle": true,
+      "gradleVersion": "9.8.2"
+    }
+  },
+  "remoteUser": "root",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "apt-get update && apt-get install -y --no-install-recommends ffmpeg p7zip-full python3-pil python3-pip gh zip unzip && rm -rf /var/lib/apt/lists/*",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+name: Migrate Android 1.4.4 from private source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    name: Copy the verified 1.4.4 binaries and Android media sources
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout the new public repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout the original private repository (read only)
+        uses: actions/checkout@v4
+        with:
+          repository: 768ull/Bittergiggle
+          ref: main
+          path: source
+          token: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+          persist-credentials: false
+
+      - name: Copy Android build inputs and the verified 1.4.4 outputs
+        run: |
+          set -euo pipefail
+          mkdir -p downloads launcher-source
+          cp -- "source/BITTERGIGGLE.zip" .
+          cp -- "source/Bittergiggle - BITG.wad" .
+          cp -- "source/BittergigglePSP.zip (1)" .
+          cp -- "source/bittergiggle (1).vpk" .
+          cp -- "source/bittergigglePS3 (1).pkg" .
+          cp -- source/launcher-source/console_icon_vita.png launcher-source/
+          cp -- source/media-report.txt .
+          cp -- source/downloads/Bittergiggle-Android.apk downloads/
+          cp -- source/downloads/Bittergiggle-Android.apk.idsig downloads/
+          cp -- source/downloads/Bittergiggle-Android.aab downloads/
+          cp -- source/downloads/SHA256SUMS.txt downloads/
+          sha256sum -c downloads/SHA256SUMS.txt
+          test "$(stat -c '%s' downloads/Bittergiggle-Android.apk)" -eq 2324014
+          test "$(stat -c '%s' downloads/Bittergiggle-Android.aab)" -eq 2012526
+          test "$(stat -c '%s' downloads/Bittergiggle-Android.apk.idsig)" -eq 27155
+
+      - name: Commit the migrated files to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "BITTERGIGGLE.zip" "Bittergiggle - BITG.wad" "BittergigglePSP.zip (1)" \
+            "bittergiggle (1).vpk" "bittergigglePS3 (1).pkg" launcher-source/console_icon_vita.png \
+            media-report.txt downloads/
+          if ! git diff --cached --quiet; then
+            git commit -m "Migrate verified Android 1.4.4 binaries and media sources"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish the original 1.4.4 binaries as a public Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v1.4.4"
+          notes="$RUNNER_TEMP/release-notes.md"
+          cat > "$notes" <<'EOF'
+          ## Bittergiggle for the Android — 1.4.4
+
+          Esta é a versão anteriormente publicada e confirmada como funcional.
+
+          - APK assinado com o certificado de atualização persistente.
+          - AAB assinado com a chave dedicada de upload Google Play.
+          - Arquivo V4 .idsig correspondente exatamente ao APK publicado.
+          - SHA-256 conferido com a lista de checksums original.
+
+          O código-fonte de desenvolvimento 1.4.5 está em main, mas precisa de uma compilação validada antes de ser considerado uma nova versão publicada.
+          EOF
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" downloads/Bittergiggle-Android.apk downloads/Bittergiggle-Android.apk.idsig downloads/Bittergiggle-Android.aab --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "Bittergiggle for the Android 1.4.4" --notes-file "$notes"
+          else
+            gh release create "$tag" downloads/Bittergiggle-Android.apk downloads/Bittergiggle-Android.apk.idsig downloads/Bittergiggle-Android.aab --repo "$GITHUB_REPOSITORY" --title "Bittergiggle for the Android 1.4.4" --notes-file "$notes" --latest
+          fi

@@ -1,0 +1,3 @@
+10aebb1674f5bccd56dcbf24716b6b99cc64e7deeec97ec7ea5a814df0e0d821  downloads/Bittergiggle-Android.apk
+569f1fe92094b19b907e7ab5bc91fc52b685a155e39f4ae24cf1fd547ac6bdbd  downloads/Bittergiggle-Android.apk.idsig
+e382ee68314f0fef85cb1314ab1d153685505b06bd6d0b27ddf0c00706407045  downloads/Bittergiggle-Android.aab
