@@ -57,15 +57,24 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0" platform-tools
 
-      - name: Verify the five original user-supplied source packages
+      - name: Verify and stage the five original user-supplied packages
+        shell: bash
         run: |
           set -euo pipefail
-          test -s "original-console-sources/BITTERGIGGLE.zip"
-          test -s "original-console-sources/Bittergiggle - BITG.wad"
-          test -s "original-console-sources/BittergigglePSP.zip (1)"
-          test -s "original-console-sources/bittergiggle (1).vpk"
-          test -s "original-console-sources/bittergigglePS3 (1).pkg"
-          echo "All five original user-supplied package files are present."
+          files=(
+            "BITTERGIGGLE.zip"
+            "Bittergiggle - BITG.wad"
+            "BittergigglePSP.zip (1)"
+            "bittergiggle (1).vpk"
+            "bittergigglePS3 (1).pkg"
+          )
+          for file in "${files[@]}"; do
+            source="original-console-sources/$file"
+            test -s "$source" || { echo "::error::Missing original package: $source"; exit 1; }
+            install -m 0644 -- "$source" "./$file"
+            echo "Verified and staged $file ($(stat -c '%s' "./$file") bytes)"
+          done
+          (cd original-console-sources && sha256sum --check SHA256SUMS.txt)
 
       - name: Prepare artwork, soundtrack and launcher icons
         run: |
