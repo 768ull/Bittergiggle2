@@ -26,3 +26,7 @@ A imagem original, a trilha sonora e os ícones são extraídos durante o build 
 JDK 17 · Gradle 9.8.2 · Android SDK Platform 36 · Build Tools 36.0.0 · minSdk 23 · targetSdk 36.
 
 O projeto está configurado para JDK 17 e Android Gradle Plugin 9.5.0. Não troque para JDK 27 sem validar a compatibilidade do plugin e do build.
+
+## Android Developer Verification
+
+Se o Android Developer Console solicitar uma prova de propriedade da chave, copie o snippet exato fornecido pelo Console e crie o secret de Actions `ANDROID_DEV_VERIFICATION_SNIPPET`. Execute **Actions → Build Android APK** e marque `build_developer_verification_apk`. O workflow monta um APK Release temporário com `assets/adi-registration.properties`, verifica o package e o certificado e publica o artifact `Bittergiggle-Android-Developer-Verification` por 7 dias. O snippet não é commitado nem incluído no AAB ou na Release permanente.
