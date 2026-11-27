@@ -13,13 +13,19 @@ Execute **Actions → Migrate Android 1.4.4** para copiar os binários originais
 
 ## Compilação
 
-O ambiente está em `.devcontainer/devcontainer.json`. Abra este repositório no GitHub Codespaces e execute:
+<https://github.com/768ull/Bittergiggle2/actions/workflows/build-android.yml>
+
+**[Abrir a ação Build Android APK no GitHub Actions](https://github.com/768ull/Bittergiggle2/actions/workflows/build-android.yml)**
+
+O workflow também é iniciado automaticamente quando o código Android, os scripts de build ou o próprio workflow são alterados na branch `main`. Para iniciar manualmente, abra o link acima e selecione **Run workflow**.
+
+O ambiente local está em `.devcontainer/devcontainer.json`. Abra este repositório no GitHub Codespaces e execute:
 
 ```bash
 bash scripts/build_android_codespaces.sh
 ```
 
-Para compilar pelo GitHub Actions, configure o secret `BITTERGIGGLE_PRIVATE_REPO_TOKEN` conforme `CONFIGURAR-ASSINATURA-E-COMPILAR.md` e execute **Actions → Build Android APK**.
+Antes da compilação, configure o secret `BITTERGIGGLE_PRIVATE_REPO_TOKEN` conforme `CONFIGURAR-ASSINATURA-E-COMPILAR.md`.
 
 ## Segurança
 
