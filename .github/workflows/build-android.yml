@@ -57,13 +57,15 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0" platform-tools
 
-      - name: Verify the three original console source packages
+      - name: Verify the five original user-supplied source packages
         run: |
           set -euo pipefail
-          test -s "original-console-sources/PS3/Bittergiggle-PS3.pkg"
-          test -s "original-console-sources/PSP/Bittergiggle-PSP.zip"
-          test -s "original-console-sources/PS-Vita/Bittergiggle-PS-Vita.vpk"
-          echo "Original PS3, PSP and PS Vita source packages are present."
+          test -s "original-console-sources/BITTERGIGGLE.zip"
+          test -s "original-console-sources/Bittergiggle - BITG.wad"
+          test -s "original-console-sources/BittergigglePSP.zip (1)"
+          test -s "original-console-sources/bittergiggle (1).vpk"
+          test -s "original-console-sources/bittergigglePS3 (1).pkg"
+          echo "All five original user-supplied package files are present."
 
       - name: Prepare artwork, soundtrack and launcher icons
         run: |
