@@ -1,0 +1,10 @@
+{
+  "name": "Bittergiggle for Sega Master System",
+  "platform": "mastersystem",
+  "status": "native-rom-build",
+  "output": "Bittergiggle-Master-System.sms",
+  "sdk": "devkitSMS / SDCC",
+  "graphics": "256x192, 16-color planar 4bpp tiles and tilemap",
+  "audio": "2.5-second 4-bit PSG software-DAC excerpt, repeated",
+  "controls": "SMS controller registers are initialized by SMSlib"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Bittergiggle for Sega Mega Drive",
+  "platform": "megadrive",
+  "status": "native-rom-build",
+  "output": "Bittergiggle-Mega-Drive.bin",
+  "sdk": "SGDK 2.11",
+  "graphics": "320x224 indexed image through the VDP",
+  "audio": "11.025 kHz 8-bit PCM through the SGDK Z80 PCM driver",
+  "controls": "Genesis joypad polling remains available to the ROM runtime"
+}
