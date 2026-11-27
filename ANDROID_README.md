@@ -19,7 +19,7 @@ A migração copia, sem recompilar nem alterar os bytes:
 
 O código 1.4.5 inclui o controle de velocidade de áudio (0,5×, 0,75×, 1×, 1,25×, 1,5×, 1,75× e 2×), com preferência salva. **Ele ainda não é uma versão publicada/validada até que uma compilação valide APK e AAB.**
 
-A imagem original, a trilha sonora e os ícones são extraídos durante o build pelos scripts em `scripts/`. Antes da extração, o workflow faz checkout autenticado do repositório privado original `768ull/Bittergiggle` e copia temporariamente para o runner os cinco pacotes de mídia auditados. Eles não são commitados nem publicados no repositório Android; somente a arte, a trilha e os ícones extraídos são incorporados ao APK.
+A imagem original, a trilha sonora e o ícone são extraídos durante o build a partir dos pacotes originais de PS3, PSP e PS Vita migrados para `original-console-sources/`. O extrator não depende dos arquivos Wii/WAD nem de projetos de consoles que não fazem parte desta migração. O PS Vita VPK fornece a imagem, a trilha e o ícone usados pelo Android. A pasta PS4 está marcada como pendente porque não foi encontrado um pacote ou projeto PS4 no repositório antigo.
 
 ## Ambiente Android
 
