@@ -1,0 +1,156 @@
+BITTERGIGGLE FOR THE ANDROID
+REQUISITOS DO PROJETO, ARQUIVOS DO REPOSITORIO ANTIGO E PROMPTS
+Atualizado em 27/11/2026
+
+1. REPOSITORIOS
+
+Repositorio antigo (privado, fonte original):
+https://github.com/768ull/Bittergiggle
+
+Repositorio novo (destino):
+https://github.com/768ull/Bittergiggle2
+
+Branch de trabalho: main
+
+Objetivo: concluir a migracao do projeto Android nativo para o repositorio novo, preservar os arquivos originais do usuario, manter as mesmas assinaturas de atualizacao e gerar APK/AAB validos. Nao substituir os pacotes originais por projetos reconstruidos, conversoes ou arquivos de outras plataformas.
+
+2. ARQUIVOS E CODIGO QUE O PROJETO PRECISA DO REPOSITORIO ANTIGO
+
+Preservar/sincronizar a implementacao Android existente, sem recriar o aplicativo do zero:
+
+- app/ (incluindo app/build.gradle, AndroidManifest.xml, MainActivity.java, recursos, icones e assets).
+- build.gradle
+- settings.gradle
+- gradle.properties
+- scripts/extract_media.py
+- scripts/extract_console_launcher_icon.py
+- scripts/create_launcher_icons.py
+- scripts/build_android_codespaces.sh (somente como alternativa de compilacao; nao substituir o workflow Actions).
+- launcher-source/ (imagem original do icone Vita utilizada para gerar os icones Android).
+- .github/workflows/build-android.yml (adaptar ao repositorio novo, sem perder as verificacoes).
+- ANDROID_README.md
+- ANDROID-PLAY-PUBLISHING.md
+- CONFIGURAR-ASSINATURA-E-COMPILAR.md
+
+Os seguintes cinco pacotes originais estao na raiz do repositorio antigo e devem ser copiados sem alterar bytes, nomes ou extensoes para original-console-sources/ no repositorio novo:
+
+1) BITTERGIGGLE.zip
+2) Bittergiggle - BITG.wad
+3) BittergigglePSP.zip (1)
+4) bittergiggle (1).vpk
+5) bittergigglePS3 (1).pkg
+
+Nao inventar um sexto arquivo PS4: nao foi identificado um pacote PS4 separado no inventario confirmado. Nao colocar projetos homebrew experimentais de outros consoles nessa pasta. Gerar SHA256SUMS.txt a partir dos cinco arquivos efetivamente copiados e validar os hashes antes de continuar.
+
+3. DUAS CHAVES PRIVADAS ORIGINAIS E SEUS USOS
+
+As duas chaves ficam em Releases privadas do repositorio antigo. Nao publicar os arquivos .p12, as senhas ou os conteudos em repositorios publicos.
+
+A) Chave de assinatura dos APKs instalaveis:
+- Release/tag: bittergiggle-android-signing-key
+- Arquivo: bittergiggle-release.p12
+- Alias: bittergiggle-release
+- Arquivo de senha: ANDROID_KEYSTORE_PASSWORD.txt
+- Funcao: assinar o APK de instalacao direta e todas as futuras atualizacoes compativeis.
+
+B) Chave de upload da Google Play:
+- Release/tag: bittergiggle-android-play-upload-key
+- Arquivo: bittergiggle-play-upload.p12
+- Alias: bittergiggle-play-upload
+- Arquivo de senha: ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD.txt
+- Funcao: assinar somente o Android App Bundle (.aab) enviado ao Google Play Console. Nao usar esta chave para assinar os APKs de instalacao direta.
+
+O workflow deve baixar as duas chaves e os arquivos de senha diretamente das Releases privadas durante a compilacao, validar cada PKCS12 com keytool, manter os arquivos apenas em diretorio temporario protegido e remove-los ao final. Nunca colocar chaves ou senhas em commits, artifacts publicos, logs ou no TXT.
+
+A chave APK precisa continuar produzindo este certificado SHA-256, sem alteracao:
+bbce40fd0aa0ca559a1dc5c59d7ba61c5fb933179d156c95ea00ba0aae050bcc
+
+ATENCAO: nao substituir a chave acima por outro arquivo .p12 de nome parecido. Antes de publicar, comparar o SHA-256 real do certificado do APK com o valor esperado. Uma assinatura diferente pode impedir a atualizacao por cima de uma instalacao existente.
+
+4. IDENTIDADE E CONFIGURACAO ANDROID
+
+- Nome exibido: Bittergiggle for the Android
+- applicationId/package: com.bittergiggle.android
+- namespace: com.bittergiggle.android
+- Ultima versao publicada comprovada: 1.4.4 (versionCode 10)
+- Versao em preparacao no codigo-fonte: 1.4.5 (versionCode 11)
+- minSdk: 23
+- compileSdk: 36
+- targetSdk: 36
+- JDK: 17
+- Android SDK Platform: 36
+- Android Build Tools: 36.0.0
+- Gradle: 9.8.2
+- Ambiente de CI configurado: Ubuntu 24.04
+
+Nao alterar package name, certificado de assinatura APK ou versionCode para um numero menor. A proxima versao deve incrementar versionCode.
+
+5. O QUE A ENTREGA APK/AAB PRECISA PRODUZIR
+
+APK:
+- Gerar APK Android nativo instalavel.
+- Assinar com a chave bittergiggle-release.
+- Ativar e verificar APK Signature Scheme V1, V2 e V3.
+- Gerar e incluir o arquivo complementar de assinatura V4 (.idsig).
+- Confirmar package name, versionName e versionCode no manifesto.
+- Confirmar que o certificado SHA-256 e exatamente o certificado de atualizacao indicado na secao 3.
+- Testar a integridade ZIP do APK e rejeitar saida ausente, vazia ou inesperadamente pequena.
+
+AAB:
+- Gerar o Android App Bundle com a variante play, nao depuravel.
+- Assinar exclusivamente com bittergiggle-play-upload.
+- Verificar assinatura, manifesto e integridade do bundle.
+- Nao confundir a chave de upload com a chave de assinatura dos APKs entregues aos usuarios.
+
+Arquivos finais esperados:
+- downloads/Bittergiggle-Android.apk
+- downloads/Bittergiggle-Android.apk.idsig
+- downloads/Bittergiggle-Android.aab
+- downloads/SHA256SUMS.txt
+
+6. PROMPT DO RECURSO NOVO 1 — MENU DE VELOCIDADE COM EFEITO DE VIDRO
+
+Prompt para implementacao:
+"Na versao Android nativa do Bittergiggle, mantenha o controle de velocidade do audio abaixo do botao X, na faixa preta direita da tela. Ao tocar nele, abra um painel proprio do aplicativo com visual translucido de vidro (glassmorphism), discreto e escuro com leve tonalidade verde, deixando a arte original visivel atraves do painel. Nao usar PopupMenu ou menu padrao do Android. O painel deve listar 0,5x, 0,75x, 1x, 1,25x, 1,5x, 1,75x e 2x; destacar a velocidade selecionada; permitir fechar tocando fora; lidar com telas pequenas usando rolagem sem mostrar barras; preservar a afinacao do audio e salvar a escolha do usuario para a proxima abertura. Evitar travamentos, sobreposicao e alteracoes na imagem ou no audio original."
+
+7. PROMPT DO RECURSO NOVO 2 — BOTOES X E VELOCIDADE COM O MESMO TAMANHO
+
+Prompt para implementacao:
+"Padronize o botao X e o botao de velocidade de audio para terem exatamente as mesmas dimensoes, 40dp por 40dp, com alinhamento visual consistente na faixa preta direita da tela. Mantenha o botao de velocidade logo abaixo do X, com espaco suficiente para toque e sem cobrir a arte. Preserve o comportamento do X: ao tocar, a imagem escurece e o volume do audio diminui juntos durante 1,4 segundo antes de encerrar o aplicativo. O botao de velocidade deve abrir e fechar apenas o painel de velocidade, sem acionar o X. Verifique diferentes proporcoes e tamanhos de tela, acessibilidade, limites da area segura e ausencia de sobreposicao. Nao alterar a arte original, a proporcao da imagem nem o enquadramento."
+
+Observacao: o codigo 1.4.5 do repositorio antigo ja contem a implementacao desses ajustes na MainActivity.java. Antes de reimplementar, comparar com esse codigo e preservar a implementacao existente, corrigindo apenas defeitos comprovados.
+
+8. VERIFICACAO DO DESENVOLVEDOR (REQUISITO ADICIONAL JA SOLICITADO)
+
+Quando for solicitado um APK especial de verificacao:
+- Usar somente o trecho exato fornecido pela Android Developer Console.
+- Receber esse trecho pelo secret privado ANDROID_DEV_VERIFICATION_SNIPPET.
+- Inserir temporariamente o arquivo assets/adi-registration.properties apenas durante essa compilacao.
+- Compilar e validar um APK de verificacao assinado com a chave APK original.
+- Confirmar package name, certificado e conteudo incorporado.
+- Remover o arquivo temporario ao terminar.
+- Nunca inserir o trecho no APK normal, no repositorio ou em logs.
+
+A verificacao de identidade do desenvolvedor e o registro do package name tambem dependem da conta Google Play Console/Android Developer Console. Nao inventar um selo ou afirmar que o Google verificou a identidade apenas porque o APK foi compilado.
+
+9. ACESSO PRIVADO E SEGREDOS DO REPOSITORIO NOVO
+
+O repositorio novo precisa do secret:
+BITTERGIGGLE_PRIVATE_REPO_TOKEN
+
+Esse token deve ser fine-grained, com acesso somente ao repositorio 768ull/Bittergiggle e permissao Contents: Read-only. Ele e usado pelo workflow de migracao para ler os cinco pacotes originais e pelo processo de compilacao para recuperar os backups privados de assinatura. Nunca inserir o token no codigo, no TXT ou em mensagens.
+
+O workflow principal deve parar com erro claro quando faltar um arquivo original ou uma chave; nao deve criar chaves novas silenciosamente, assinar com chave de depuracao nem publicar APK com certificado diferente.
+
+10. CRITERIOS DE CONCLUSAO
+
+Considerar o trabalho concluido somente quando:
+- Os cinco arquivos originais estiverem presentes no destino e passarem pela verificacao SHA-256.
+- As duas chaves privadas originais forem recuperadas dos backups privados, abertas e validadas com seus aliases corretos.
+- O APK e o AAB forem gerados e suas assinaturas verificadas.
+- O APK mantiver o certificado SHA-256 esperado.
+- O arquivo .idsig V4 existir.
+- Os artefatos finais estiverem disponiveis para download.
+- O APK for instalado/atualizado sem exigir desinstalacao da versao assinada pelo mesmo certificado.
+
+FIM DO DOCUMENTO
