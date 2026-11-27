@@ -57,44 +57,13 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0" platform-tools
 
-      - name: Validate access to the original private source repository
-        env:
-          GH_TOKEN: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+      - name: Verify the three original console source packages
         run: |
           set -euo pipefail
-          if [[ -z "${GH_TOKEN:-}" ]]; then
-            echo "::error::Configure BITTERGIGGLE_PRIVATE_REPO_TOKEN with read-only Contents access to 768ull/Bittergiggle."
-            exit 1
-          fi
-
-      - name: Checkout the original private media sources
-        uses: actions/checkout@v4
-        with:
-          repository: 768ull/Bittergiggle
-          ref: main
-          token: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
-          path: .bittergiggle-private-source
-          persist-credentials: false
-
-      - name: Stage original media packages for Android asset extraction
-        run: |
-          set -euo pipefail
-          source_dir=".bittergiggle-private-source"
-          sources=(
-            "BITTERGIGGLE.zip"
-            "Bittergiggle - BITG.wad"
-            "BittergigglePSP.zip (1)"
-            "bittergiggle (1).vpk"
-            "bittergigglePS3 (1).pkg"
-          )
-          for source in "${sources[@]}"; do
-            if [[ ! -s "$source_dir/$source" ]]; then
-              echo "::error::Original Android asset source is missing from 768ull/Bittergiggle: $source"
-              exit 1
-            fi
-            install -m 0644 "$source_dir/$source" "./$source"
-            echo "Prepared private source: $source ($(stat -c '%s' "./$source") bytes)"
-          done
+          test -s "original-console-sources/PS3/Bittergiggle-PS3.pkg"
+          test -s "original-console-sources/PSP/Bittergiggle-PSP.zip"
+          test -s "original-console-sources/PS-Vita/Bittergiggle-PS-Vita.vpk"
+          echo "Original PS3, PSP and PS Vita source packages are present."
 
       - name: Prepare artwork, soundtrack and launcher icons
         run: |
