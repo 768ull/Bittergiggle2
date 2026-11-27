@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: migrate-original-console-sources
@@ -20,6 +21,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+
+      - name: Validate private repository access token
+        shell: bash
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PRIVATE_REPO_TOKEN:-}" ]]; then
+            echo "::error::The secret BITTERGIGGLE_PRIVATE_REPO_TOKEN is missing. Add a fine-grained token with Contents: Read-only access to 768ull/Bittergiggle."
+            exit 1
+          fi
 
       - name: Checkout original private source repository
         uses: actions/checkout@v4
@@ -69,7 +81,19 @@ jobs:
           git add original-console-sources/
           if git diff --cached --quiet; then
             echo "Original package files are already up to date."
-            exit 0
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Add original user-supplied console source packages"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          git commit -m "Add original PS3 PSP and PS Vita source packages"
-          git push origin HEAD:main
+        id: commit
+
+      - name: Start Android build after package migration
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run build-android.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "Requested Build Android APK on main."
