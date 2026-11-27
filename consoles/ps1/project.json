@@ -1,0 +1,20 @@
+{
+  "name": "Bittergiggle for PlayStation 1",
+  "platform": "ps1",
+  "sdk": "PSn00bSDK",
+  "sdk_reference": "https://github.com/Lameguy64/PSn00bSDK",
+  "status": "scaffold-only",
+  "outputs": [
+    "Bittergiggle-PS1.cue + Bittergiggle-PS1.bin (imagem de CD homebrew)",
+    "MAIN.EXE / PS-X EXE (executável interno do disco)"
+  ],
+  "asset_source": "../shared/assets",
+  "features": {
+    "fullscreen_artwork": true,
+    "preserve_aspect_ratio": true,
+    "original_looping_soundtrack": true,
+    "native_console_exit": true,
+    "virtual_close_button": false
+  },
+  "note": "No final console binary exists yet. Native renderer/audio implementation and SDK build are pending."
+}
