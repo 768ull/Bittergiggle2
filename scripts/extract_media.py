@@ -398,12 +398,14 @@ def make_launcher_icons(source: Path) -> None:
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     CANDIDATE_DIR.mkdir(parents=True, exist_ok=True)
-    # Only original console packages belong to this repository: PS3, PSP and PS Vita.
-    # Generated ports for PS1/PS2/Wii and other systems are intentionally excluded.
+    # These are the five original user-supplied packages from the private repository.
+    # Preserve archive names/extensions; do not substitute generated console scaffolds.
     sources = [
-        ROOT / "original-console-sources" / "PS3" / "Bittergiggle-PS3.pkg",
-        ROOT / "original-console-sources" / "PSP" / "Bittergiggle-PSP.zip",
-        ROOT / "original-console-sources" / "PS-Vita" / "Bittergiggle-PS-Vita.vpk",
+        ROOT / "original-console-sources" / "Bittergiggle - BITG.wad",
+        ROOT / "original-console-sources" / "BITTERGIGGLE.zip",
+        ROOT / "original-console-sources" / "BittergigglePSP.zip (1)",
+        ROOT / "original-console-sources" / "bittergiggle (1).vpk",
+        ROOT / "original-console-sources" / "bittergigglePS3 (1).pkg",
     ]
 
     note("BITTERGIGGLE ANDROID — asset audit")
