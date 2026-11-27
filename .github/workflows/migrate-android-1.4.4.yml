@@ -1,4 +1,4 @@
-name: Migrate Android 1.4.4 from private source
+name: Migrate Android 1.4.4 and original PS3 PSP PS Vita packages
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   migrate:
-    name: Copy the verified 1.4.4 binaries and Android media sources
+    name: Copy only original PS3/PSP/PS Vita sources and verified 1.4.4 Android binaries
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout the new public repository
@@ -34,34 +34,47 @@ jobs:
           token: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
           persist-credentials: false
 
-      - name: Copy Android build inputs and the verified 1.4.4 outputs
+      - name: Copy original PS3, PSP and PS Vita packages and verified Android 1.4.4 outputs
         run: |
           set -euo pipefail
-          mkdir -p downloads launcher-source
-          cp -- "source/BITTERGIGGLE.zip" .
-          cp -- "source/Bittergiggle - BITG.wad" .
-          cp -- "source/BittergigglePSP.zip (1)" .
-          cp -- "source/bittergiggle (1).vpk" .
-          cp -- "source/bittergigglePS3 (1).pkg" .
-          cp -- source/launcher-source/console_icon_vita.png launcher-source/
-          cp -- source/media-report.txt .
+          mkdir -p downloads original-console-sources/PS3 original-console-sources/PSP original-console-sources/PS-Vita original-console-sources/PS4
+          cp -- "source/bittergigglePS3 (1).pkg" original-console-sources/PS3/Bittergiggle-PS3.pkg
+          cp -- "source/BittergigglePSP.zip (1)" original-console-sources/PSP/Bittergiggle-PSP.zip
+          cp -- "source/bittergiggle (1).vpk" original-console-sources/PS-Vita/Bittergiggle-PS-Vita.vpk
           cp -- source/downloads/Bittergiggle-Android.apk downloads/
           cp -- source/downloads/Bittergiggle-Android.apk.idsig downloads/
           cp -- source/downloads/Bittergiggle-Android.aab downloads/
           cp -- source/downloads/SHA256SUMS.txt downloads/
+          cat > original-console-sources/README.md <<'EOF'
+          # Bittergiggle — original console packages
+
+          Migrated from the original private repository 768ull/Bittergiggle.
+
+          - PS3/Bittergiggle-PS3.pkg — original PS3 package.
+          - PSP/Bittergiggle-PSP.zip — original PSP package containing EBOOT.PBP and resources.
+          - PS-Vita/Bittergiggle-PS-Vita.vpk — original PS Vita VPK.
+          - PS4/ — reserved; no original PS4 PKG, FPKG, source project or PS4 release asset was found in the old repository at migration time.
+
+          PS1, PS2, Wii, Wii U, GameCube, Dreamcast, NES, SNES, Mega Drive, Master System and N64 generated scaffolds are intentionally excluded.
+          EOF
+          cat > original-console-sources/PS4/README.md <<'EOF'
+          # PS4 source not found
+
+          The original private repository was inspected. No PS4 PKG, FPKG, source project or PS4-specific release asset was present. This is only a placeholder, not an installer.
+          EOF
+          (cd original-console-sources && find PS3 PSP PS-Vita -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
           sha256sum -c downloads/SHA256SUMS.txt
           test "$(stat -c '%s' downloads/Bittergiggle-Android.apk)" -eq 2324014
           test "$(stat -c '%s' downloads/Bittergiggle-Android.aab)" -eq 2012526
           test "$(stat -c '%s' downloads/Bittergiggle-Android.apk.idsig)" -eq 27155
+          echo "Original PS3/PSP/PS Vita sources copied. PS4 is marked as not found."
 
       - name: Commit the migrated files to main
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "BITTERGIGGLE.zip" "Bittergiggle - BITG.wad" "BittergigglePSP.zip (1)" \
-            "bittergiggle (1).vpk" "bittergigglePS3 (1).pkg" launcher-source/console_icon_vita.png \
-            media-report.txt downloads/
+          git add original-console-sources/ downloads/
           if ! git diff --cached --quiet; then
             git commit -m "Migrate verified Android 1.4.4 binaries and media sources"
             git push origin HEAD:main
