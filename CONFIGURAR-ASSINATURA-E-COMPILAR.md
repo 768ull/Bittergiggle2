@@ -23,7 +23,7 @@ O workflow precisa ler os backups no repositório privado original. Crie um Fine
 
 Não cole o token nesta conversa nem em arquivo do repositório. O workflow só o usa para ler as pré-releases privadas. O `GITHUB_TOKEN` do repositório público é usado separadamente para publicar releases em Bittergiggle2.
 
-Depois, execute **Actions → Migrate Android 1.4.4** para copiar os binários e arquivos-fonte de mídia, conferir os hashes e publicar a Release `v1.4.4`. Em seguida, execute **Actions → Build Android APK** para compilar o código atual 1.4.5.
+Depois, execute **Actions → Migrate Android 1.4.4 and original PS3 PSP PS Vita packages** para copiar os três pacotes originais (PS3, PSP e PS Vita), além dos binários Android 1.4.4, conferir os hashes e publicar a Release `v1.4.4`. O repositório antigo não continha um pacote/projeto PS4. Em seguida, execute **Actions → Build Android APK** para compilar o código atual 1.4.5. Os outros projetos de console gerados posteriormente foram excluídos desta migração.
 
 ## O que o workflow gera
 
