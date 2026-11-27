@@ -16,6 +16,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Verify private source access token
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+        run: |
+          if [[ -z "${PRIVATE_REPO_TOKEN:-}" ]]; then
+            echo "::error::Create the repository Actions secret BITTERGIGGLE_PRIVATE_REPO_TOKEN before running this migration."
+            exit 1
+          fi
+
       - name: Checkout the original private repository (read only)
         uses: actions/checkout@v4
         with:
