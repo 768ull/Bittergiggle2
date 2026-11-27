@@ -9,7 +9,7 @@ Repositório do **Bittergiggle** com o projeto Android e os cinco pacotes origin
 
 ## Arquivos originais
 
-A pasta `original-console-sources/` receberá, sem conversão, os cinco arquivos que você guardou no repositório privado:
+A pasta `original-console-sources/` receberá, sem conversão, os cinco arquivos originais que você enviou ao repositório privado:
 
 - `BITTERGIGGLE.zip`
 - `Bittergiggle - BITG.wad`
@@ -17,9 +17,11 @@ A pasta `original-console-sources/` receberá, sem conversão, os cinco arquivos
 - `bittergiggle (1).vpk`
 - `bittergigglePS3 (1).pkg`
 
-**A cópia ainda não foi concluída.** Para executá-la, configure no repositório novo o secret `BITTERGIGGLE_PRIVATE_REPO_TOKEN` com permissão de leitura de Contents no repositório privado `768ull/Bittergiggle`. Não envie o token pelo chat. Depois abra [Migrate original console source packages](https://github.com/768ull/Bittergiggle2/actions/workflows/migrate-original-console-sources.yml) e selecione **Run workflow**. O workflow copia os cinco arquivos e cria `SHA256SUMS.txt` para comprovar a integridade.
+A extensão identifica os formatos originais WAD, ZIP, VPK e PKG. Não substituí esses arquivos por projetos de outras plataformas nem por pacotes recriados.
 
-Os arquivos originais incluem pacotes de Wii (WAD), PSP (ZIP/PBP), PS Vita (VPK) e PS3 (PKG), além do ZIP original adicional. Não foi encontrado um pacote PS4 identificável no inventário do repositório antigo. Os projetos experimentais de PS1, PS2, Dreamcast, GameCube, Wii, Wii U, NES, SNES, Mega Drive, Master System e N64 foram removidos deste repositório.
+**A transferência ainda está pendente porque o secret de acesso ao repositório privado está vazio.** Configure `BITTERGIGGLE_PRIVATE_REPO_TOKEN` nas configurações de Actions deste repositório, com permissão `Contents: Read-only` no repositório `768ull/Bittergiggle`. Não envie o token no chat. Depois execute [Migrate original console source packages](https://github.com/768ull/Bittergiggle2/actions/workflows/migrate-original-console-sources.yml). A ação copiará os cinco arquivos, validará os hashes SHA-256 e iniciará explicitamente a compilação Android.
+
+Os projetos experimentais de PS1, PS2, Dreamcast, GameCube, Wii, Wii U, NES, SNES, Mega Drive, Master System e N64 foram removidos. Não foi encontrado um arquivo original PS4 identificável no inventário antigo.
 
 ## Android
 
