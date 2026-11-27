@@ -1,6 +1,17 @@
 name: Build Android APK
 
 on:
+  # Start a visible build when this workflow or Android source is updated on main.
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-android.yml"
+      - "app/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "scripts/**"
   workflow_dispatch:
     inputs:
       publish_release:
