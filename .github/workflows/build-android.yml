@@ -12,6 +12,7 @@ on:
       - "settings.gradle"
       - "gradle.properties"
       - "scripts/**"
+      - "original-console-sources/**"
   workflow_dispatch:
     inputs:
       publish_release:
