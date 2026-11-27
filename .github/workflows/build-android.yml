@@ -1,18 +1,8 @@
 name: Build Android APK
 
 on:
-  # Start a visible build when this workflow or Android source is updated on main.
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/build-android.yml"
-      - "app/**"
-      - "build.gradle"
-      - "settings.gradle"
-      - "gradle.properties"
-      - "scripts/**"
-      - "original-console-sources/**"
+  # The original assets must be present before a build can start.
+  # The migration workflow dispatches this build after copying and validating them.
   workflow_dispatch:
     inputs:
       publish_release:
