@@ -25,6 +25,17 @@ Não cole o token nesta conversa nem em arquivo do repositório. O workflow só 
 
 Depois, execute **Actions → Migrate Android 1.4.4** para copiar os binários e arquivos-fonte de mídia, conferir os hashes e publicar a Release `v1.4.4`. Em seguida, execute **Actions → Build Android APK** para compilar o código atual 1.4.5.
 
+## O que o workflow gera
+
+O workflow **Build Android APK** gera no mesmo build:
+
+- `Bittergiggle-Android.apk`: APK de produção (`release`), assinado com `bittergiggle-release.p12`, a chave original de atualização. Mantém o certificado da instalação 1.4.4.
+- `Bittergiggle-Android.apk.idsig`: assinatura V4 correspondente exatamente a esse APK.
+- `Bittergiggle-Android.aab`: pacote Android App Bundle assinado separadamente com `bittergiggle-play-upload.p12`, a chave de upload da Play Store.
+- `SHA256SUMS.txt`: hashes para conferir os três arquivos.
+
+Antes de publicar o artefato, a automação verifica a assinatura APK V1/V2/V3 e seu certificado de atualização, verifica a assinatura do AAB contra o certificado da chave de upload Google Play e confirma que os dois certificados são distintos. As chaves e senhas são baixadas somente durante o job para uma pasta temporária do runner e não são enviadas ao repositório nem aos artefatos.
+
 ## Compilar no Codespaces
 
 A conta autenticada no Codespaces precisa ter acesso ao repositório privado original. Execute:
