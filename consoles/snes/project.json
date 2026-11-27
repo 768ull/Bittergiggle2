@@ -1,0 +1,10 @@
+{
+  "name": "Bittergiggle for Super Nintendo",
+  "platform": "snes",
+  "status": "native-rom-build",
+  "output": "Bittergiggle-SNES.sfc",
+  "sdk": "PVSnesLib 4.8.0",
+  "graphics": "256x224, Mode 1, 16-color background tiles",
+  "audio": "BRR sample through the SPC700 sound driver",
+  "controls": "SNES controller A retriggers the sample"
+}
