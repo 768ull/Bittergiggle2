@@ -44,6 +44,16 @@ yes | sdkmanager --licenses >/dev/null 2>&1 || true
 sdkmanager --install "platforms;android-36" "build-tools;36.0.0" platform-tools >/dev/null
 
 echo "Preparing artwork, soundtrack, and launcher icons..."
+for source in \
+  "BITTERGIGGLE.zip" \
+  "Bittergiggle - BITG.wad" \
+  "BittergigglePSP.zip (1)" \
+  "bittergiggle (1).vpk" \
+  "bittergigglePS3 (1).pkg"; do
+  [[ -s "original-console-sources/$source" ]] || fail "Missing original source package: original-console-sources/$source"
+  install -m 0644 -- "original-console-sources/$source" "./$source"
+done
+(cd original-console-sources && sha256sum --check SHA256SUMS.txt) || fail "Original package checksum verification failed."
 python3 scripts/extract_media.py
 python3 scripts/extract_console_launcher_icon.py
 python3 scripts/create_launcher_icons.py
