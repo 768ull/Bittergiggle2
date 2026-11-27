@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "bittergiggle (1).vpk"
+PACKAGE = ROOT / "original-console-sources" / "PS-Vita" / "Bittergiggle-PS-Vita.vpk"
 ENTRY = "sce_sys/icon0.png"
 TARGET = ROOT / "launcher-source" / "console_icon_vita.png"
 EXPECTED_SHA256 = "3c53f6cf03d7ee7d9dfa0a91cdee8f2854849019b3c8bff2751858c768c62ced"
