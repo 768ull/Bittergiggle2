@@ -4,7 +4,7 @@ Repositório do **Bittergiggle** com o projeto Android e os cinco pacotes origin
 
 - Package: `com.bittergiggle.android`
 - Última versão Android comprovadamente publicada: **1.4.4**
-- Código de desenvolvimento: **1.4.5** (controle de velocidade de áudio; precisa concluir compilação e validação)
+- Código de desenvolvimento: **1.4.6** (controles quadrados com emojis e menu próprio de velocidade; aguardando compilação e validação)
 - Certificado de atualização APK: `bbce40fd0aa0ca559a1dc5c59d7ba61c5fb933179d156c95ea00ba0aae050bcc`
 
 ## Arquivos originais
@@ -25,9 +25,9 @@ Os projetos experimentais de PS1, PS2, Dreamcast, GameCube, Wii, Wii U, NES, SNE
 
 ## Android
 
-A release `v1.4.4` é a última versão publicada comprovadamente funcional. A versão `1.4.5` mantém o controle de velocidade de áudio e precisa passar pela compilação e validação.
+A release `v1.4.4` é a última versão publicada comprovadamente funcional. A versão `1.4.6` mantém o controle de velocidade de áudio, exibe os botões ❌ e ⏩ em quadrados de mesmo tamanho e usa um painel de velocidade próprio do aplicativo. Ela ainda precisa passar pela compilação e validação no GitHub Actions.
 
-[Build Android APK](https://github.com/768ull/Bittergiggle2/actions/workflows/build-android.yml)
+[Build Android APK](https://github.com/768ull/Bittergiggle/actions/workflows/build-android-from-public-main.yml)
 
 O mesmo secret é usado para recuperar temporariamente as duas chaves originais de assinatura. Arquivos `.p12`, senhas e tokens não são armazenados neste repositório público.
 
