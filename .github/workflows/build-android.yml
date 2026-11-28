@@ -17,7 +17,7 @@ on:
         description: "Publish the validated 1.4.6 APK/AAB as a GitHub Release"
         required: true
         type: boolean
-        default: false
+        default: true
       build_developer_verification_apk:
         description: "Build a one-time APK with the Android Developer Console ownership snippet"
         required: true
