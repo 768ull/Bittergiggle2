@@ -10,13 +10,13 @@ Cadastre estes cinco segredos:
 |---|---|
 | `BITTERGIGGLE_PRIVATE_REPO_TOKEN` | Token fine-grained com acesso somente ao repositório privado `768ull/Bittergiggle` e permissão **Contents: Read-only**. Metadata: Read-only é automática. |
 | `BITTERGIGGLE_RELEASE_KEYSTORE_BASE64` | Conteúdo do arquivo `BITTERGIGGLE_RELEASE_KEYSTORE_BASE64.txt` gerado a partir de `bittergiggle-release.p12`. |
-| `ANDROID_KEYSTORE_PASSWORD` | Conteúdo do arquivo `ANDROID_KEYSTORE_PASSWORD.txt` correspondente à chave de atualização APK. |
+| `ANDROID_KEYSTORE_PASSWORD` | Texto literal `Bittergiggle` (a cópia PKCS12 foi reexportada com essa senha; o certificado original foi preservado). |
 | `BITTERGIGGLE_PLAY_UPLOAD_KEYSTORE_BASE64` | Conteúdo do arquivo `BITTERGIGGLE_PLAY_UPLOAD_KEYSTORE_BASE64.txt` gerado a partir de `bittergiggle-play-upload.p12`. |
-| `ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD` | Conteúdo do arquivo `ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD.txt` correspondente à chave de upload Play. |
+| `ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD` | Texto literal `Bittergiggle` (a cópia PKCS12 foi reexportada com essa senha; o certificado original foi preservado). |
 
 **Por que ainda é necessário o token privado?** O workflow copia cinco pacotes originais que continuam armazenados no repositório privado `768ull/Bittergiggle`. O token é necessário somente para ler esse repositório; as duas chaves de assinatura agora são recebidas separadamente pelos segredos acima.
 
-O workflow valida os aliases e compara os certificados com os fingerprints esperados antes de compilar. A senha literal `Bittergiggle` não deve ser usada no lugar dos valores dos arquivos de senha enviados: os dois arquivos fornecidos foram testados com sucesso contra os respectivos PKCS12.
+O workflow valida os aliases e compara os certificados com os fingerprints esperados antes de compilar. Os dois PKCS12 foram reexportados com a senha literal `Bittergiggle`, conforme autorizado. Eu validei os dois arquivos reexportados e confirmei que os fingerprints dos certificados continuam exatamente iguais aos originais.
 
 Depois de cadastrar os cinco segredos, abra **Actions → Build Android APK → Run workflow**. Mantenha `publish_release` ativado para publicar a versão somente depois de todas as verificações passarem.
 
