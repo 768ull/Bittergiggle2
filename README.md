@@ -19,7 +19,7 @@ A pasta `original-console-sources/` receberá, sem conversão, os cinco arquivos
 
 A extensão identifica os formatos originais WAD, ZIP, VPK e PKG. Não substituí esses arquivos por projetos de outras plataformas nem por pacotes recriados.
 
-**A transferência ainda está pendente porque o secret de acesso ao repositório privado está vazio.** Configure `BITTERGIGGLE_PRIVATE_REPO_TOKEN` nas configurações de Actions deste repositório, com permissão `Contents: Read-only` no repositório `768ull/Bittergiggle`. Não envie o token no chat. Depois execute [Migrate original console source packages](https://github.com/768ull/Bittergiggle2/actions/workflows/migrate-original-console-sources.yml). A ação copiará os cinco arquivos, validará os hashes SHA-256 e iniciará explicitamente a compilação Android.
+**O acesso ao repositório privado ainda precisa ser autorizado.** O log do GitHub Actions confirmou que `BITTERGIGGLE_PRIVATE_REPO_TOKEN` está vazio. Crie um token Fine-grained com acesso somente ao repositório `768ull/Bittergiggle` e permissão `Contents: Read-only`; depois salve-o neste repositório em **Settings → Secrets and variables → Actions → New repository secret**, com o nome `BITTERGIGGLE_PRIVATE_REPO_TOKEN`. Não publique nem envie o token no chat. Esse segredo permite ao runner público ler os cinco pacotes e baixar temporariamente as chaves de assinatura privadas.
 
 Os projetos experimentais de PS1, PS2, Dreamcast, GameCube, Wii, Wii U, NES, SNES, Mega Drive, Master System e N64 foram removidos. Não foi encontrado um arquivo original PS4 identificável no inventário antigo.
 
@@ -27,9 +27,9 @@ Os projetos experimentais de PS1, PS2, Dreamcast, GameCube, Wii, Wii U, NES, SNE
 
 A release `v1.4.4` é a última versão publicada comprovadamente funcional. A versão `1.4.6` mantém o controle de velocidade de áudio, exibe os botões ❌ e ⏩ em quadrados de mesmo tamanho e usa um painel de velocidade próprio do aplicativo. Ela ainda precisa passar pela compilação e validação no GitHub Actions.
 
-[Build Android APK](https://github.com/768ull/Bittergiggle/actions/workflows/build-android-from-public-main.yml)
+[Build Android APK 1.4.6](https://github.com/768ull/Bittergiggle2/actions/workflows/build-android.yml)
 
-O mesmo secret é usado para recuperar temporariamente as duas chaves originais de assinatura. Arquivos `.p12`, senhas e tokens não são armazenados neste repositório público.
+A compilação roda neste repositório público com runner padrão do GitHub, sem consumir a cota de runner privado. O segredo dá acesso somente de leitura ao repositório privado; os arquivos `.p12` e as senhas são baixados para uma pasta temporária no runner e nunca são commitados nem anexados ao artifact. Para produzir a Release `v1.4.6`, marque `publish_release` ao executar o workflow.
 
 Para compilar no Codespaces:
 
