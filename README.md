@@ -11,6 +11,18 @@ Repositório do **Bittergiggle** com o projeto Android e os cinco pacotes origin
 
 Os cinco pacotes originais e as duas chaves de assinatura permanecem exclusivamente no repositório privado [768ull/Bittergiggle](https://github.com/768ull/Bittergiggle). O workflow público baixa os arquivos temporariamente para compilar e validar o APK/AAB; não os copia para este repositório público nem inclui keystores ou senhas nos artifacts.
 
+## Autorizar a compilação com as chaves privadas
+
+O último log confirmou que o runner público iniciou corretamente, mas o segredo `BITTERGIGGLE_PRIVATE_REPO_TOKEN` ainda está vazio. Configure-o uma única vez:
+
+1. Crie um [Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new), com **Resource owner: 768ull**.
+2. Em **Repository access**, escolha **Only select repositories** e selecione somente **Bittergiggle**.
+3. Em **Repository permissions**, defina **Contents: Read-only**. Gere o token.
+4. Abra [Bittergiggle2 → Settings → Secrets and variables → Actions → New repository secret](https://github.com/768ull/Bittergiggle2/settings/secrets/actions/new).
+5. Em **Name**, escreva exatamente `BITTERGIGGLE_PRIVATE_REPO_TOKEN`; em **Secret**, cole o token e salve.
+
+Não envie o token por mensagem, não o coloque no código e não o adicione a arquivos do projeto. Ele será usado somente pelo workflow para ler o repositório privado e baixar temporariamente as chaves de assinatura.
+
 ## Android
 
 A release `v1.4.4` é a última versão publicada comprovadamente funcional. A versão `1.4.6` mantém o controle de velocidade de áudio, exibe os botões ❌ e ⏩ em quadrados de mesmo tamanho e usa um painel de velocidade próprio do aplicativo. Ela ainda precisa passar pela compilação e validação no GitHub Actions.
