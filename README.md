@@ -7,21 +7,9 @@ Repositório do **Bittergiggle** com o projeto Android e os cinco pacotes origin
 - Código de desenvolvimento: **1.4.6** (controles quadrados com emojis e menu próprio de velocidade; aguardando compilação e validação)
 - Certificado de atualização APK: `bbce40fd0aa0ca559a1dc5c59d7ba61c5fb933179d156c95ea00ba0aae050bcc`
 
-## Arquivos originais
+## Arquivos originais e segurança
 
-A pasta `original-console-sources/` receberá, sem conversão, os cinco arquivos originais que você enviou ao repositório privado:
-
-- `BITTERGIGGLE.zip`
-- `Bittergiggle - BITG.wad`
-- `BittergigglePSP.zip (1)`
-- `bittergiggle (1).vpk`
-- `bittergigglePS3 (1).pkg`
-
-A extensão identifica os formatos originais WAD, ZIP, VPK e PKG. Não substituí esses arquivos por projetos de outras plataformas nem por pacotes recriados.
-
-**O acesso ao repositório privado ainda precisa ser autorizado.** O log do GitHub Actions confirmou que `BITTERGIGGLE_PRIVATE_REPO_TOKEN` está vazio. Crie um token Fine-grained com acesso somente ao repositório `768ull/Bittergiggle` e permissão `Contents: Read-only`; depois salve-o neste repositório em **Settings → Secrets and variables → Actions → New repository secret**, com o nome `BITTERGIGGLE_PRIVATE_REPO_TOKEN`. Não publique nem envie o token no chat. Esse segredo permite ao runner público ler os cinco pacotes e baixar temporariamente as chaves de assinatura privadas.
-
-Os projetos experimentais de PS1, PS2, Dreamcast, GameCube, Wii, Wii U, NES, SNES, Mega Drive, Master System e N64 foram removidos. Não foi encontrado um arquivo original PS4 identificável no inventário antigo.
+Os cinco pacotes originais e as duas chaves de assinatura permanecem exclusivamente no repositório privado [768ull/Bittergiggle](https://github.com/768ull/Bittergiggle). O workflow público baixa os arquivos temporariamente para compilar e validar o APK/AAB; não os copia para este repositório público nem inclui keystores ou senhas nos artifacts.
 
 ## Android
 
