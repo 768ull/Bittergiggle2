@@ -6,7 +6,6 @@ on:
     branches:
       - main
     paths:
-      - ".github/workflows/build-android.yml"
       - "app/**"
       - "scripts/**"
       - "original-console-sources/**"
@@ -15,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish the validated 1.4.5 APK/AAB as a GitHub Release"
+        description: "Publish the validated 1.4.6 APK/AAB as a GitHub Release"
         required: true
         type: boolean
         default: false
@@ -202,7 +201,7 @@ jobs:
           test -s "$apk" && test -s "$idsig" && test -s "$aab"
           test "$(stat -c '%s' "$apk")" -ge 2000000
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -Fq "package: name='com.bittergiggle.android' versionCode='11' versionName='1.4.5'" "$RUNNER_TEMP/badging.txt"
+          grep -Fq "package: name='com.bittergiggle.android' versionCode='12' versionName='1.4.6'" "$RUNNER_TEMP/badging.txt"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt" 2>&1
           for scheme in "Verified using v1 scheme (JAR signing): true" "Verified using v2 scheme (APK Signature Scheme v2): true" "Verified using v3 scheme (APK Signature Scheme v3): true"; do
             grep -Fq "$scheme" "$RUNNER_TEMP/apk-signature.txt"
@@ -227,7 +226,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Bittergiggle-Android-1.4.5
+          name: Bittergiggle-Android-1.4.6
           path: |
             ${{ runner.temp }}/bittergiggle-output/Bittergiggle-Android.apk
             ${{ runner.temp }}/bittergiggle-output/Bittergiggle-Android.apk.idsig
@@ -276,17 +275,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Publish Release v1.4.5
+      - name: Publish Release v1.4.6
         if: ${{ inputs.publish_release }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="v1.4.5"
+          tag="v1.4.6"
           files=("$RUNNER_TEMP/bittergiggle-output/Bittergiggle-Android.apk" "$RUNNER_TEMP/bittergiggle-output/Bittergiggle-Android.apk.idsig" "$RUNNER_TEMP/bittergiggle-output/Bittergiggle-Android.aab")
           notes="$RUNNER_TEMP/release-notes.md"
           cat > "$notes" <<'EOF'
-          ## Bittergiggle for the Android — 1.4.5
+          ## Bittergiggle for the Android — 1.4.6
 
           Código Android nativo com controle de velocidade do áudio (0,5× a 2×) e preferência salva no aparelho.
 
@@ -297,7 +296,7 @@ jobs:
           EOF
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "Bittergiggle for the Android 1.4.5" --notes-file "$notes"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "Bittergiggle for the Android 1.4.6" --notes-file "$notes"
           else
-            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --title "Bittergiggle for the Android 1.4.5" --notes-file "$notes"
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --title "Bittergiggle for the Android 1.4.6" --notes-file "$notes"
           fi
