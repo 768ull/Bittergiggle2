@@ -148,7 +148,7 @@ public final class MainActivity extends Activity {
 
     private Button createExitButton() {
         Button button = new Button(this);
-        button.setText("X");
+        button.setText("❌");
         button.setTextColor(Color.WHITE);
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         button.setTypeface(Typeface.DEFAULT_BOLD);
@@ -168,17 +168,18 @@ public final class MainActivity extends Activity {
 
     private Button createSpeedButton() {
         Button button = new Button(this);
-        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        button.setText("⏩");
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         button.setTypeface(Typeface.DEFAULT_BOLD);
         button.setAllCaps(false);
         button.setGravity(Gravity.CENTER);
         button.setIncludeFontPadding(false);
-        button.setPadding(dp(2), 0, dp(2), 0);
+        button.setPadding(0, 0, 0, 0);
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setMinHeight(0);
         button.setMinimumHeight(0);
-        button.setContentDescription("Velocidade do áudio. Toque para alterar.");
+        button.setContentDescription("Abrir o menu de velocidade do áudio.");
         applyControlButtonStyle(button);
         button.setOnClickListener(view -> {
             if (speedMenuOverlay != null) {
@@ -249,6 +250,20 @@ public final class MainActivity extends Activity {
         glassBackground.setStroke(Math.max(1, dp(1)), Color.argb(100, 245, 255, 245));
         panel.setBackground(glassBackground);
         panel.setElevation(dp(10));
+
+        // Header and options are regular views inside this Activity, not Android popup UI.
+        TextView menuTitle = new TextView(this);
+        menuTitle.setText("🎚️ Velocidade do áudio");
+        menuTitle.setTextColor(Color.WHITE);
+        menuTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        menuTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        menuTitle.setGravity(Gravity.CENTER_VERTICAL);
+        menuTitle.setIncludeFontPadding(false);
+        menuTitle.setPadding(dp(8), 0, dp(8), 0);
+        panel.addView(menuTitle, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(30)
+        ));
 
         for (int i = 0; i < PLAYBACK_SPEEDS.length; i++) {
             panel.addView(createSpeedOptionRow(i), new LinearLayout.LayoutParams(
@@ -383,10 +398,12 @@ public final class MainActivity extends Activity {
     private void updateSpeedButtonLabel() {
         if (speedButton == null) return;
         int index = getPlaybackSpeedIndex(playbackSpeed);
-        speedButton.setText(PLAYBACK_SPEED_LABELS[index]);
+        // Keep this control an icon-only 40 x 40 dp square, matching the exit button.
+        speedButton.setText("⏩");
+        speedButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         speedButton.setContentDescription(
-                "Velocidade do áudio: " + PLAYBACK_SPEED_LABELS[index]
-                        + ". Toque para alterar."
+                "Velocidade atual do áudio: " + PLAYBACK_SPEED_LABELS[index]
+                        + ". Abrir o menu para alterar."
         );
     }
 
