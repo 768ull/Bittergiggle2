@@ -168,7 +168,7 @@ public final class MainActivity extends Activity {
 
     private Button createSpeedButton() {
         Button button = new Button(this);
-        button.setText("⏩");
+        button.setText("⏱️");
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         button.setTypeface(Typeface.DEFAULT_BOLD);
         button.setAllCaps(false);
@@ -253,7 +253,7 @@ public final class MainActivity extends Activity {
 
         // Header and options are regular views inside this Activity, not Android popup UI.
         TextView menuTitle = new TextView(this);
-        menuTitle.setText("🎚️ Velocidade do áudio");
+        menuTitle.setText("⏱️ Velocidade do áudio");
         menuTitle.setTextColor(Color.WHITE);
         menuTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         menuTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -399,7 +399,7 @@ public final class MainActivity extends Activity {
         if (speedButton == null) return;
         int index = getPlaybackSpeedIndex(playbackSpeed);
         // Keep this control an icon-only 40 x 40 dp square, matching the exit button.
-        speedButton.setText("⏩");
+        speedButton.setText("⏱️");
         speedButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         speedButton.setContentDescription(
                 "Velocidade atual do áudio: " + PLAYBACK_SPEED_LABELS[index]
