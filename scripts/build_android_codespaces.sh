@@ -3,8 +3,8 @@ set -Eeuo pipefail
 
 KEY_REPO="${BITTERGIGGLE_KEY_REPO:-768ull/Bittergiggle}"
 TARGET_REPO="${GITHUB_REPOSITORY:-768ull/Bittergiggle2}"
-VERSION="1.4.5"
-VERSION_CODE="11"
+VERSION="1.4.6"
+VERSION_CODE="12"
 CERT_SHA256="bbce40fd0aa0ca559a1dc5c59d7ba61c5fb933179d156c95ea00ba0aae050bcc"
 PUBLISH=0
 
@@ -151,7 +151,7 @@ if (( PUBLISH )); then
 
   NOTES="$(mktemp)"
   cat > "$NOTES" <<'EOF'
-## Bittergiggle for the Android — 1.4.5
+## Bittergiggle for the Android — 1.4.6
 
 - Native Android build with the in-app audio speed panel.
 - Playback speed options from 0.5x to 2.0x; preference is saved.
