@@ -1,8 +1,17 @@
 name: Build Android APK
 
 on:
-  # The original assets must be present before a build can start.
-  # The migration workflow dispatches this build after copying and validating them.
+  # Build automatically when the Android workflow or its project inputs are corrected.
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-android.yml"
+      - "app/**"
+      - "scripts/**"
+      - "original-console-sources/**"
+      - "*.gradle"
+      - "gradle.properties"
   workflow_dispatch:
     inputs:
       publish_release:
@@ -27,6 +36,63 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+
+      - name: Validate access to the original private source repository
+        shell: bash
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PRIVATE_REPO_TOKEN:-}" ]]; then
+            echo "::error::Missing Actions secret BITTERGIGGLE_PRIVATE_REPO_TOKEN. It must be a fine-grained token with Contents: Read-only access to 768ull/Bittergiggle."
+            exit 1
+          fi
+
+      - name: Checkout original private source repository
+        uses: actions/checkout@v4
+        with:
+          repository: 768ull/Bittergiggle
+          ref: main
+          token: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+          path: .private-original-source
+          persist-credentials: false
+
+      - name: Copy and verify original console packages into the build workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir=".private-original-source"
+          destination="original-console-sources"
+          mkdir -p "$destination"
+          files=(
+            "BITTERGIGGLE.zip"
+            "Bittergiggle - BITG.wad"
+            "BittergigglePSP.zip (1)"
+            "bittergiggle (1).vpk"
+            "bittergigglePS3 (1).pkg"
+          )
+          declare -A expected_sizes=(
+            ["BITTERGIGGLE.zip"]=1968826
+            ["Bittergiggle - BITG.wad"]=3646912
+            ["BittergigglePSP.zip (1)"]=2901453
+            ["bittergiggle (1).vpk"]=2292301
+            ["bittergigglePS3 (1).pkg"]=3930528
+          )
+          for file in "${files[@]}"; do
+            source="$source_dir/$file"
+            test -s "$source" || { echo "::error::Original source package missing from 768ull/Bittergiggle: $file"; exit 1; }
+            actual_size="$(stat -c '%s' "$source")"
+            expected_size="${expected_sizes[$file]}"
+            [[ "$actual_size" == "$expected_size" ]] || {
+              echo "::error::Unexpected size for $file: expected $expected_size bytes, got $actual_size"
+              exit 1
+            }
+            install -m 0644 -- "$source" "$destination/$file"
+            echo "Copied exact original: $file ($actual_size bytes)"
+          done
+          (cd "$destination" && sha256sum "${files[@]}" > SHA256SUMS.txt && sha256sum --check SHA256SUMS.txt)
+          echo "All five original packages were copied from the private source and their checksums verified."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
