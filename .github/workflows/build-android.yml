@@ -142,47 +142,54 @@ jobs:
           find app/src/main/res/raw -maxdepth 1 -type f -name 'bittergiggle_theme.*' -size +0c | grep -q .
           test -s app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
-      - name: Download the original private signing keys
+      - name: Install the uploaded original signing keys securely
+        shell: bash
         env:
-          GH_TOKEN: ${{ secrets.BITTERGIGGLE_PRIVATE_REPO_TOKEN }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.BITTERGIGGLE_RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PLAY_KEYSTORE_BASE64: ${{ secrets.BITTERGIGGLE_PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          if [[ -z "${GH_TOKEN:-}" ]]; then
-            echo "::error::Create the Actions secret BITTERGIGGLE_PRIVATE_REPO_TOKEN with read-only Contents access to 768ull/Bittergiggle."
-            exit 1
-          fi
           key_dir="$RUNNER_TEMP/bittergiggle-signing"
           mkdir -p "$key_dir"
           chmod 700 "$key_dir"
-          gh release download bittergiggle-android-signing-key --repo 768ull/Bittergiggle \
-            --pattern bittergiggle-release.p12 --pattern ANDROID_KEYSTORE_PASSWORD.txt --dir "$key_dir"
-          gh release download bittergiggle-android-play-upload-key --repo 768ull/Bittergiggle \
-            --pattern bittergiggle-play-upload.p12 --pattern ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD.txt --dir "$key_dir"
-          apk_password="$(tr -d '\r\n' < "$key_dir/ANDROID_KEYSTORE_PASSWORD.txt")"
-          play_password="$(tr -d '\r\n' < "$key_dir/ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD.txt")"
-          test -s "$key_dir/bittergiggle-release.p12"
-          test -s "$key_dir/bittergiggle-play-upload.p12"
-          test -n "$apk_password" && test -n "$play_password"
-          echo "::add-mask::$apk_password"
-          echo "::add-mask::$play_password"
+          for secret_name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD PLAY_KEYSTORE_BASE64 PLAY_KEYSTORE_PASSWORD; do
+            if [[ -z "${!secret_name:-}" ]]; then
+              echo "::error::Missing Actions secret for $secret_name. See ACTIONS-SECRETS-SETUP.md."
+              exit 1
+            fi
+          done
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$key_dir/bittergiggle-release.p12"
+          printf '%s' "$PLAY_KEYSTORE_BASE64" | base64 --decode > "$key_dir/bittergiggle-play-upload.p12"
+          chmod 600 "$key_dir"/*.p12
+          echo "::add-mask::$RELEASE_KEYSTORE_PASSWORD"
+          echo "::add-mask::$PLAY_KEYSTORE_PASSWORD"
           keytool -list -keystore "$key_dir/bittergiggle-release.p12" -storetype PKCS12 \
-            -storepass "$apk_password" -alias bittergiggle-release >/dev/null
+            -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias bittergiggle-release >/dev/null
           keytool -list -keystore "$key_dir/bittergiggle-play-upload.p12" -storetype PKCS12 \
-            -storepass "$play_password" -alias bittergiggle-play-upload >/dev/null
-          apk_key_sha="$(keytool -exportcert -keystore "$key_dir/bittergiggle-release.p12" -storetype PKCS12 -storepass "$apk_password" -alias bittergiggle-release | sha256sum | awk '{print $1}')"
-          play_key_sha="$(keytool -exportcert -keystore "$key_dir/bittergiggle-play-upload.p12" -storetype PKCS12 -storepass "$play_password" -alias bittergiggle-play-upload | sha256sum | awk '{print $1}')"
-          if [[ "$apk_key_sha" == "$play_key_sha" ]]; then
-            echo "::error::The APK update key and Google Play upload key must be different certificates."
+            -storepass "$PLAY_KEYSTORE_PASSWORD" -alias bittergiggle-play-upload >/dev/null
+          apk_key_sha="$(keytool -exportcert -keystore "$key_dir/bittergiggle-release.p12" -storetype PKCS12 \
+            -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias bittergiggle-release | sha256sum | awk '{print $1}')"
+          play_key_sha="$(keytool -exportcert -keystore "$key_dir/bittergiggle-play-upload.p12" -storetype PKCS12 \
+            -storepass "$PLAY_KEYSTORE_PASSWORD" -alias bittergiggle-play-upload | sha256sum | awk '{print $1}')"
+          expected_apk_key_sha="bbce40fd0aa0ca559a1dc5c59d7ba61c5fb933179d156c95ea00ba0aae050bcc"
+          expected_play_key_sha="a2cc085684d32f96b8cdfe1bea6f1c08930ee93941ce55cc96ef9d4b48740155"
+          [[ "$apk_key_sha" == "$expected_apk_key_sha" ]] || {
+            echo "::error::The APK key is not the original update certificate used by 1.4.4."
             exit 1
-          fi
-          echo "APK update certificate SHA-256: $apk_key_sha"
-          echo "Google Play upload certificate SHA-256: $play_key_sha"
+          }
+          [[ "$play_key_sha" == "$expected_play_key_sha" ]] || {
+            echo "::error::The Play key does not match the uploaded original Play certificate."
+            exit 1
+          }
           {
             echo "ANDROID_KEYSTORE_FILE=$key_dir/bittergiggle-release.p12"
-            echo "ANDROID_KEYSTORE_PASSWORD=$apk_password"
+            echo "ANDROID_KEYSTORE_PASSWORD=$RELEASE_KEYSTORE_PASSWORD"
             echo "ANDROID_PLAY_UPLOAD_KEYSTORE_FILE=$key_dir/bittergiggle-play-upload.p12"
-            echo "ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD=$play_password"
+            echo "ANDROID_PLAY_UPLOAD_KEYSTORE_PASSWORD=$PLAY_KEYSTORE_PASSWORD"
           } >> "$GITHUB_ENV"
+          echo "Both uploaded PKCS12 stores and their expected certificates were verified."
 
       - name: Install Gradle 9.8.2
         run: |
